@@ -1,0 +1,33 @@
+# Copy this to config.yaml and fill in real values for your authorized target.
+#
+# sessions: two or more authenticated identities, each with their own headers
+#   (bearer token, cookie, API key — whatever the target expects) and the
+#   object IDs that identity legitimately owns.
+#
+# targets: endpoints to test, with a URL template using {id} as a placeholder
+#   and the full list of IDs to try across every session.
+
+sessions:
+  - name: userA
+    headers:
+      Authorization: "Bearer <TOKEN_FOR_USER_A>"
+    owns_ids: ["1", "2"]
+
+  - name: userB
+    headers:
+      Authorization: "Bearer <TOKEN_FOR_USER_B>"
+    owns_ids: ["3", "4"]
+
+targets:
+  - name: get_profile
+    method: GET
+    url_template: "https://api.example.com/users/{id}/profile"
+    ids: ["1", "2", "3", "4", "5", "6"]
+
+  - name: get_order
+    method: GET
+    url_template: "https://api.example.com/orders/{id}"
+    ids: ["100", "101", "102", "103"]
+    # No owns_ids declared anywhere for these -> flagged as "possible
+    # enumeration, ownership unknown" rather than a confirmed IDOR, since
+    # the tool has no ground truth for who should see what.
